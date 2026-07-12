@@ -32,7 +32,7 @@ foreach ($iterator as $item) {
         if (!is_dir($destPath)) mkdir($destPath);
     } else {
         // 除外ファイル
-        if ($subPath === 'config.php' || $subPath === 'update.lock' || strpos($subPath, 'temp_') !== false) {
+        if ($subPath === 'manifest.json' || $subPath === 'config.php' || $subPath === 'update.lock' || strpos($subPath, 'temp_') !== false) {
             continue;
         }
 

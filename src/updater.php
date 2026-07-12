@@ -1,13 +1,11 @@
 <?php
-// src/updater.php
 
-define('GITHUB_REPO', 'YOUR_GITHUB_USER/YOUR_REPO_NAME'); // ★ここを変更してください
+define('GITHUB_REPO', 'tpenpen4/payment'); 
 define('VERSION_FILE', __DIR__ . '/version.json');
 define('LOCK_FILE', __DIR__ . '/update.lock');
-define('CHECK_INTERVAL', 86400); // 24時間
+define('CHECK_INTERVAL', 86400);
 
 session_start();
-// 簡易的な認証チェック（index.phpと同様のCookieがあれば許可）
 $is_logged_in = false;
 $config_file = __DIR__ . '/config.php';
 if (file_exists($config_file)) {
@@ -32,7 +30,6 @@ $action = $_GET['action'] ?? '';
 if ($action === 'check') {
     $current_info = file_exists(VERSION_FILE) ? json_decode(file_get_contents(VERSION_FILE), true) : ['version' => '0.0.0', 'last_checked' => 0];
     
-    // 前回チェックから一定時間経過していない場合はスキップ
     if (time() - $current_info['last_checked'] < CHECK_INTERVAL && !isset($_GET['force'])) {
         echo json_encode(['update_available' => false, 'reason' => 'interval']);
         exit;
@@ -46,8 +43,7 @@ if ($action === 'check') {
 
     $latest_version = ltrim($latest_release['tag_name'], 'v');
     $current_version = ltrim($current_info['version'], 'v');
-    
-    // チェック時刻を更新
+
     $current_info['last_checked'] = time();
     file_put_contents(VERSION_FILE, json_encode($current_info));
 
@@ -60,15 +56,17 @@ if ($action === 'check') {
 }
 
 if ($action === 'execute' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    // 1. update.lock作成
     file_put_contents(LOCK_FILE, time());
 
     try {
-        // 2. 最新のリリース情報を取得
         $latest_release = fetchGitHubAPI('https://api.github.com/repos/' . GITHUB_REPO . '/releases/latest');
         $zip_url = '';
         $sha256_url = '';
         
+        if (!isset($latest_release['assets'])) {
+            throw new Exception("リリースアセットが見つかりません。タグリリースが正しく作成されているか確認してください。");
+        }
+
         foreach ($latest_release['assets'] as $asset) {
             if (preg_match('/\.zip$/', $asset['name'])) $zip_url = $asset['browser_download_url'];
             if (preg_match('/SHA256\.txt$/', $asset['name'])) $sha256_url = $asset['browser_download_url'];
@@ -77,37 +75,77 @@ if ($action === 'execute' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$zip_url || !$sha256_url) throw new Exception("必要なファイル(zipまたはSHA256.txt)がリリースに見つかりません");
 
         $temp_dir = __DIR__ . '/temp_update';
-        if (!is_dir($temp_dir)) mkdir($temp_dir);
+        if (!is_dir($temp_dir)) mkdir($temp_dir, 0755, true);
         
         $temp_zip = $temp_dir . '/update.zip';
         $temp_sha256 = $temp_dir . '/SHA256.txt';
 
-        // 3. ZIPとハッシュをダウンロード
         downloadFile($zip_url, $temp_zip);
         downloadFile($sha256_url, $temp_sha256);
 
-        // 4. 整合性チェック
         $expected_hash = trim(explode(' ', file_get_contents($temp_sha256))[0]);
         $actual_hash = hash_file('sha256', $temp_zip);
         if ($expected_hash !== $actual_hash) throw new Exception("ファイルのハッシュが一致しません");
 
-        // 5. ZIP展開
+        $extract_path = $temp_dir . '/extracted';
+        if (!is_dir($extract_path)) mkdir($extract_path, 0755, true);
+
         $zip = new ZipArchive;
         if ($zip->open($temp_zip) === true) {
-            $extract_path = $temp_dir . '/extracted';
-            $zip->extractTo($extract_path);
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $filename = $zip->getNameIndex($i);
+                
+                // バックスラッシュをスラッシュに統一して、パスのトラバーサル対策を施しつつ正規化
+                $normalized_name = str_replace('\\', '/', $filename);
+                // セキュリティ対策（親ディレクトリへの遡りを防止）
+                if (strpos($normalized_name, '../') !== false || strpos($normalized_name, '..\\') !== false) {
+                    continue;
+                }
+
+                $target_path = $extract_path . '/' . $normalized_name;
+
+                // ディレクトリかどうかを判定（末尾が / の場合、またはZIPのエントリ情報がディレクトリの場合）
+                if (substr($normalized_name, -1) === '/') {
+                    if (!is_dir($target_path)) {
+                        mkdir($target_path, 0755, true);
+                    }
+                } else {
+                    // ファイルの場合、親ディレクトリが存在することを確認・作成
+                    $dir_name = dirname($target_path);
+                    if (!is_dir($dir_name)) {
+                        mkdir($dir_name, 0755, true);
+                    }
+                    
+                    // ファイルを展開
+                    copy("zip://{$temp_zip}#{$filename}", $target_path);
+                }
+            }
             $zip->close();
         } else {
             throw new Exception("ZIPの展開に失敗しました");
         }
 
+        // コピー元のディレクトリを決定する（GitHubが自動で作成する一段深いフォルダがあれば、その中身を対象にする）
+        $copy_source = $extract_path;
+        $subfiles = array_diff(scandir($extract_path), ['.', '..']);
+        if (count($subfiles) === 1) {
+            $single_item = reset($subfiles);
+            $potential_dir = $extract_path . '/' . $single_item;
+            if (is_dir($potential_dir)) {
+                $copy_source = $potential_dir;
+            }
+        }
+
         // 6. config.php以外を上書きコピー
-        recursiveCopy($extract_path, __DIR__);
+        recursiveCopy($copy_source, __DIR__);
 
         // 7. version.jsonの更新 (コピーされたversion.jsonのlast_checkedをリセット)
-        $new_version_info = json_decode(file_get_contents($extract_path . '/version.json'), true);
-        $new_version_info['last_checked'] = time();
-        file_put_contents(VERSION_FILE, json_encode($new_version_info));
+        $new_version_file = $copy_source . '/version.json';
+        if (file_exists($new_version_file)) {
+            $new_version_info = json_decode(file_get_contents($new_version_file), true);
+            $new_version_info['last_checked'] = time();
+            file_put_contents(VERSION_FILE, json_encode($new_version_info));
+        }
 
         // 8. temp削除
         recursiveDelete($temp_dir);
@@ -145,16 +183,23 @@ function downloadFile($url, $destination) {
 }
 
 function recursiveCopy($src, $dst) {
+    if (!is_dir($src)) return;
     $dir = opendir($src);
-    @mkdir($dst);
+    if (!is_dir($dst)) {
+        @mkdir($dst, 0755, true);
+    }
     while (false !== ($file = readdir($dir))) {
         if (($file != '.') && ($file != '..')) {
             // config.php と updater の対象外ファイルはスキップ
             if ($file === 'config.php' || $file === 'update.lock') continue;
-            if (is_dir($src . '/' . $file)) {
-                recursiveCopy($src . '/' . $file, $dst . '/' . $file);
+            
+            $src_file = $src . '/' . $file;
+            $dst_file = $dst . '/' . $file;
+            
+            if (is_dir($src_file)) {
+                recursiveCopy($src_file, $dst_file);
             } else {
-                copy($src . '/' . $file, $dst . '/' . $file);
+                copy($src_file, $dst_file);
             }
         }
     }
