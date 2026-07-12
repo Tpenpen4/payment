@@ -95,28 +95,25 @@ if ($action === 'execute' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $filename = $zip->getNameIndex($i);
                 
-                // バックスラッシュをスラッシュに統一して、パスのトラバーサル対策を施しつつ正規化
                 $normalized_name = str_replace('\\', '/', $filename);
-                // セキュリティ対策（親ディレクトリへの遡りを防止）
+
                 if (strpos($normalized_name, '../') !== false || strpos($normalized_name, '..\\') !== false) {
                     continue;
                 }
 
                 $target_path = $extract_path . '/' . $normalized_name;
 
-                // ディレクトリかどうかを判定（末尾が / の場合、またはZIPのエントリ情報がディレクトリの場合）
                 if (substr($normalized_name, -1) === '/') {
                     if (!is_dir($target_path)) {
                         mkdir($target_path, 0755, true);
                     }
                 } else {
-                    // ファイルの場合、親ディレクトリが存在することを確認・作成
+
                     $dir_name = dirname($target_path);
                     if (!is_dir($dir_name)) {
                         mkdir($dir_name, 0755, true);
                     }
                     
-                    // ファイルを展開
                     copy("zip://{$temp_zip}#{$filename}", $target_path);
                 }
             }
@@ -125,7 +122,6 @@ if ($action === 'execute' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new Exception("ZIPの展開に失敗しました");
         }
 
-        // コピー元のディレクトリを決定する（GitHubが自動で作成する一段深いフォルダがあれば、その中身を対象にする）
         $copy_source = $extract_path;
         $subfiles = array_diff(scandir($extract_path), ['.', '..']);
         if (count($subfiles) === 1) {
@@ -136,10 +132,8 @@ if ($action === 'execute' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-        // 6. config.php以外を上書きコピー
         recursiveCopy($copy_source, __DIR__);
 
-        // 7. version.jsonの更新 (コピーされたversion.jsonのlast_checkedをリセット)
         $new_version_file = $copy_source . '/version.json';
         if (file_exists($new_version_file)) {
             $new_version_info = json_decode(file_get_contents($new_version_file), true);
@@ -147,10 +141,8 @@ if ($action === 'execute' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             file_put_contents(VERSION_FILE, json_encode($new_version_info));
         }
 
-        // 8. temp削除
         recursiveDelete($temp_dir);
 
-        // 9. update.lock削除
         unlink(LOCK_FILE);
 
         echo json_encode(['success' => true]);
@@ -161,7 +153,6 @@ if ($action === 'execute' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-// --- ヘルパー関数 ---
 function fetchGitHubAPI($url) {
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -190,8 +181,7 @@ function recursiveCopy($src, $dst) {
     }
     while (false !== ($file = readdir($dir))) {
         if (($file != '.') && ($file != '..')) {
-            // config.php と updater の対象外ファイルはスキップ
-            if ($file === 'config.php' || $file === 'update.lock') continue;
+            if ($file === 'manifest.json' || $file === 'config.php' || $file === 'update.lock') continue;
             
             $src_file = $src . '/' . $file;
             $dst_file = $dst . '/' . $file;

@@ -27,3 +27,6 @@ backup/
 
 # PHPStorm
 .phpunit.result.cache
+
+# メモ
+memo.txt
