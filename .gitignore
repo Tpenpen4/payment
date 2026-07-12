@@ -1,0 +1,29 @@
+# ビルド成果物
+/build/
+
+# 一時ファイル
+*.zip
+*.tar
+*.gz
+
+# IDE
+.vscode/
+.idea/
+
+# ログ
+*.log
+
+# キャッシュ
+.cache/
+
+# 一時フォルダ
+temp/
+
+# アップデート中に作成されるもの
+update.lock
+
+# バックアップ
+backup/
+
+# PHPStorm
+.phpunit.result.cache
