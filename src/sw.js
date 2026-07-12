@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v2.2.0b5';
+const CACHE_VERSION = 'v2.2.0';
 const SHELL_CACHE   = `shell-${CACHE_VERSION}`;
 
 const NETWORK_ONLY_PATHS = ['/api.php', '/cache_manager.php'];
