@@ -51,12 +51,13 @@
     <script>
         const changelogData = [
             {
-                version: "v2.2.0b4",
+                version: "v2.2.0b5",
                 date: "2026年7月12日",
                 isNew: true,
                 icon: "sync",
                 items: [
-                    "自動アップデート機能を実装",
+                    "アップデート機能を追加",
+                    "チェンジログのLatestバッジを最新を取得するように変更",
                     "一部UIを改善",
                     "カテゴリーメニューが正しく反映されない問題を修正",
                 ]
@@ -267,12 +268,39 @@
                 ]
             }
         ];
-        function renderChangelog() {
-            const container = document.getElementById('changelog-list');
+
+        async function fetchLatestVersion() {
             const latestBadge = document.getElementById('latest-version-badge');
+            try {
+                // キャッシュ回避：URLにタイムスタンプを付与し、cache: 'no-store' を設定
+                const url = `https://api.github.com/repos/Tpenpen4/payment/releases/latest?_=${Date.now()}`;
+                const response = await fetch(url, { cache: 'no-store' });
+                
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const data = await response.json();
+                if (data && data.tag_name) {
+                    latestBadge.textContent = `Latest ${data.tag_name}`;
+                    return;
+                }
+            } catch (error) {
+                console.error('Failed to fetch latest version from GitHub:', error);
+            }
+
+            // フォールバック：API取得失敗時は changelogData の先頭のバージョンを表示
             if (changelogData.length > 0) {
                 latestBadge.textContent = `Latest ${changelogData[0].version}`;
+            } else {
+                latestBadge.textContent = 'Unknown';
             }
+        }
+
+        function renderChangelog() {
+            const container = document.getElementById('changelog-list');
+            
+            // 最新バージョンバッジの取得・更新処理を開始（非同期）
+            fetchLatestVersion();
+
             container.innerHTML = changelogData.map((log, index) => {
                 const isLast = index === changelogData.length - 1;
                 const delay = index * 100;
@@ -317,6 +345,7 @@
             }).join('');
         }
 
+        // 初期化
         document.addEventListener('DOMContentLoaded', renderChangelog);
     </script>
 </body>

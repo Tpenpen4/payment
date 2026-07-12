@@ -226,7 +226,7 @@ tailwind.config={darkMode:'media',theme:{extend:{fontFamily:{sans:['LINE Seed JP
 
 <div id="confirmModal" class="fixed inset-0 z-[160] modal-overlay opacity-0 hidden flex items-center justify-center p-4"><div id="confirmModalContent" class="modal-content bg-white dark:bg-gray-800 w-full max-w-xs rounded-2xl shadow-2xl p-5 transform scale-95 opacity-0"><h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2" id="confirmTitle">確認</h3><p class="text-sm text-gray-600 dark:text-gray-300 mb-5" id="confirmMessage">実行しますか？</p><div class="flex gap-3"><button id="confirmCancelBtn" class="flex-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-2.5 rounded-xl transition-all text-sm">いいえ</button><button id="confirmOkBtn" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold py-2.5 rounded-xl transition-all text-sm">はい</button></div></div></div>
 
-<div id="settingsModal" class="fixed inset-0 z-[160] modal-overlay opacity-0 hidden flex items-center justify-center p-4"><div id="settingsModalContent" class="modal-content bg-white dark:bg-gray-800 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden transform scale-95 opacity-0"><div class="p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 flex justify-between items-center"><h3 class="font-bold text-gray-700 dark:text-gray-200 text-base">設定</h3><button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors flex items-center"><span class="material-symbols-rounded" style="font-size: 1.5rem;">close</span></button></div><div class="p-6 space-y-6"><div><label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">アプリの文字サイズ</label><div class="grid grid-cols-3 gap-3"><button onclick="saveSetting('fontSize', 'small')" class="setting-font-btn px-4 py-3 rounded-xl border-2 font-medium text-xs transition-all border-gray-200 dark:border-gray-600" data-value="small">小</button><button onclick="saveSetting('fontSize', 'normal')" class="setting-font-btn px-4 py-3 rounded-xl border-2 font-medium text-sm transition-all border-gray-200 dark:border-gray-600" data-value="normal">中</button><button onclick="saveSetting('fontSize', 'large')" class="setting-font-btn px-4 py-3 rounded-xl border-2 font-medium text-base transition-all border-gray-200 dark:border-gray-600" data-value="large">大</button></div></div><div><label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">履歴のデフォルト並び順</label><select id="defaultSortSelect" onchange="saveSetting('defaultSort', this.value)" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary-500 outline-none"><option value="date_desc">日付: 新しい順</option><option value="date_asc">日付: 古い順</option><option value="amount_desc">金額: 高い順</option><option value="amount_asc">金額: 安い順</option></select></div><div><label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">サマリー内訳の並び順</label><select id="summarySortSelect" onchange="saveSetting('summarySort', this.value)" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary-500 outline-none"><option value="date_desc">日付: 新しい順</option><option value="date_asc">日付: 古い順</option><option value="amount_desc">金額: 高い順</option><option value="amount_asc">金額: 安い順</option></select></div><div class="pt-4 text-center border-t border-gray-100 dark:border-gray-700"><p class="text-[10px] text-gray-500 font-sans"><a href="/change-log">Copyright © 2026 Natsuki Matsunaga All rights reserved.<br>(v2.2.0b4)</a></p></div></div></div></div>
+<div id="settingsModal" class="fixed inset-0 z-[160] modal-overlay opacity-0 hidden flex items-center justify-center p-4"><div id="settingsModalContent" class="modal-content bg-white dark:bg-gray-800 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden transform scale-95 opacity-0"><div class="p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 flex justify-between items-center"><h3 class="font-bold text-gray-700 dark:text-gray-200 text-base">設定</h3><button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors flex items-center"><span class="material-symbols-rounded" style="font-size: 1.5rem;">close</span></button></div><div class="p-6 space-y-6"><div><label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">アプリの文字サイズ</label><div class="grid grid-cols-3 gap-3"><button onclick="saveSetting('fontSize', 'small')" class="setting-font-btn px-4 py-3 rounded-xl border-2 font-medium text-xs transition-all border-gray-200 dark:border-gray-600" data-value="small">小</button><button onclick="saveSetting('fontSize', 'normal')" class="setting-font-btn px-4 py-3 rounded-xl border-2 font-medium text-sm transition-all border-gray-200 dark:border-gray-600" data-value="normal">中</button><button onclick="saveSetting('fontSize', 'large')" class="setting-font-btn px-4 py-3 rounded-xl border-2 font-medium text-base transition-all border-gray-200 dark:border-gray-600" data-value="large">大</button></div></div><div><label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">履歴のデフォルト並び順</label><select id="defaultSortSelect" onchange="saveSetting('defaultSort', this.value)" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary-500 outline-none"><option value="date_desc">日付: 新しい順</option><option value="date_asc">日付: 古い順</option><option value="amount_desc">金額: 高い順</option><option value="amount_asc">金額: 安い順</option></select></div><div><label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">サマリー内訳の並び順</label><select id="summarySortSelect" onchange="saveSetting('summarySort', this.value)" class="w-full bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary-500 outline-none"><option value="date_desc">日付: 新しい順</option><option value="date_asc">日付: 古い順</option><option value="amount_desc">金額: 高い順</option><option value="amount_asc">金額: 安い順</option></select></div><div><label class="block text-xs font-bold text-gray-500 dark:text-gray-400 mb-3 uppercase tracking-wider">アプリの更新</label><button onclick="checkUpdate(true)" class="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98] transition-all text-sm flex items-center justify-center gap-1"><span class="material-symbols-rounded text-lg" style="font-size: 1.2rem;">update</span>アップデートを確認</button></div><div class="pt-4 text-center border-t border-gray-100 dark:border-gray-700"><p class="text-[10px] text-gray-500 font-sans"><a href="/change-log">Copyright © 2026 Natsuki Matsunaga All rights reserved.<br>(v2.2.0b5)</a></p></div></div></div></div>
 
 <div id="globalModal" class="fixed inset-0 z-[100] modal-overlay opacity-0 hidden flex items-center justify-center p-4"><div id="globalModalContent" class="modal-content bg-white dark:bg-gray-800 w-full max-w-sm md:max-w-2xl rounded-3xl shadow-2xl overflow-hidden transform scale-95 opacity-0 flex flex-col max-h-[85vh]"><div id="globalModalBody" class="p-6 overflow-y-auto custom-scrollbar flex-1 flex flex-col min-h-0"></div><div class="p-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 flex-shrink-0"><button onclick="closeGlobalModal()" class="w-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 font-bold py-3 rounded-xl transition-all active:scale-95 text-sm">閉じる</button></div></div></div>
 
@@ -1675,9 +1675,19 @@ function showNotification(m, c) {
 	}, 3000)
 }
 
-async function checkUpdate() {
+async function checkUpdate(isManual = false) {
+    if (isManual) {
+        const btn = document.querySelector('button[onclick="checkUpdate(true)"]');
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>';
+        }
+        closeSettingsModal();
+    }
+    
     try {
-        const res = await fetch('updater.php?action=check');
+        const url = isManual ? 'updater.php?action=check&force=1' : 'updater.php?action=check';
+        const res = await fetch(url);
         const data = await res.json();
         
         if (data.update_available) {
@@ -1702,14 +1712,29 @@ async function checkUpdate() {
                     }
                 }
             );
+        } else {
+            if (isManual) {
+                showNotification("現在最新バージョンです", "bg-gray-500");
+            }
         }
     } catch (e) {
         console.log('Update check skipped or failed.');
+        if (isManual) {
+            showNotification("アップデートの確認に失敗しました", "bg-red-500");
+        }
+    } finally {
+        if (isManual) {
+            const btn = document.querySelector('button[onclick="checkUpdate(true)"]');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<span class="material-symbols-rounded text-lg" style="font-size: 1.2rem;">update</span>アップデートを確認';
+            }
+        }
     }
 }
 
 if (navigator.onLine) {
-    setTimeout(checkUpdate, 3000);
+    setTimeout(() => checkUpdate(false), 3000);
 }
 
 </script>
